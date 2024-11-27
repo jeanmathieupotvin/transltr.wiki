@@ -21,7 +21,7 @@ Should `translate()` return `NULL` (the current state), or the underlying source
 These were useful in previous developmnent versions. However, their relevance is questionable. Should they be removed? They are most likely unused or superseded.
 
 
-## Improvements
+## Future Improvements
 
 ### 1. Translate the package
 
