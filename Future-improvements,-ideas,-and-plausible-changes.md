@@ -1,14 +1,24 @@
 ## Disclaimer
 
-This file is not a formal roadmap for the package. It only highlights what could (and should) be done in the future, **in no preferred order**. If you are
-interested in becoming a contributor, then you are at the right place. Please send an email to the maintainer (<jeanmathieupotvin@ununoctium.ca>) to have a chat about it.
+This file is not a formal roadmap for the package. It only highlights what could (and should) be done in the future, **in no preferred order**. If you are interested in becoming a contributor, then you are at the right place. Please send an email to the maintainer (<jeanmathieupotvin@ununoctium.ca>) to have a chat about it.
+
+
+## Miscellaneous TODOs in a near future
+
+1. Review older documentation for consistency (like documentation of script `assert.R`).
+2. Build a dedicated website for the website with `pkgdown`, and publish it to <https://transltr.ununoctium.dev>.
+3. Write a comprehensive introductory RMarkdown vignette.
 
 
 ## Changes
 
 ### Return values of `translate()`, and lower-level mechanisms
 
-Should it return `NULL` (the current state), or the underlying source text when the requested `lang` is not available?
+Should it return `NULL` (the current state), or the underlying source text when the requested `lang` is not available? This could be as simple as updating the return value of `Text$get_translation()`, because everything else depends on it.
+
+### Revisit `str_*()` functions
+
+These were useful in previous developmnent versions. However, their relevance is questionable. Should they be removed?
 
 
 ## Improvements
@@ -17,22 +27,80 @@ Should it return `NULL` (the current state), or the underlying source text when 
 
 It is obvious that the package should be translated in as many languages as possible. It should further use itself to expose these translations to the user.
 
-### BCP47
+### Support BCP47 natively
 
-- Implement native support of recursive default values (backwards).
-  - This would increase portability, robustness, and cross-language compatibility.
-  - Example: Requested `lang` is `fr-ca-utf8`.
-    1. `translate()` (and lower-level mechanisms) first check if a corresponding translation matches. If there is one, return it.
-    2. Otherwise, look for a `fr-ca` translation. If there is one, return it.
-    3. Otherwise, look for a `fr` translation. If there is one, return it.
-    4. Return an error, or `NULL` (depending on the invoked function).
+Implement native support of recursive default values (backwards). This would increase portability, robustness, and cross-language compatibility.
+
+Example: the requested `lang` is `fr-ca-utf8`.
+  1. `translate()` (and lower-level mechanisms) first check if a corresponding translation matches. If there is one, return it.
+  2. Otherwise, look for a `fr-ca` translation. If there is one, return it.
+  3. Otherwise, look for a `fr` translation. If there is one, return it.
+  4. Return an error, or `NULL` (depending on the invoked function).
 
 ### Formatting values
 
 All `format()` methods of the package rely on `format_vector()`. The latter is not optimal and should be rewritten. It needs a cleaner implementation
 that better handles values of length-1.
 
+### `translator_write()`
 
+It would benefit from having a new `overwrite` logical argument. By default, it should be equal to `getOption(transltr.overwrite)`, and this option should be `FALSE` by default to prevent data loss.
 
+### `snapshot()`
 
+There is currently no intelligent way to update existing Portable Translator/Translations Files. Having a safe way to do so would increase UX, and position `transltr` as a much more serious alternative to `gettext`. I was thinking about a similar design to `testthat::expect_snapshot()`.
 
+- The first call to `snapshot()` simply creates PTF files.
+- Further calls creates *new* files, and a summary of changes is outputed. This would likely be gnerated by some `snapshot_compare()` function.
+- The user is then prompted to call either `snapshot_accept()`, or `snapshot_reject()`.
+
+This would become the main interface of the package, and would be in charge of calling `find_source()`, `translator_read()`, `translator_write()`, `translations_read()`, and `translations_write()` in a streamlined way. The user would only ever call `snapshot()`, and either accept or reject its
+current state.
+
+### `translate()`
+
+It would be really nice to rewrite `text_normalize()` in C, and make it less reliant on `gsub()`. The current implementation sucks, and hurts my eyes on a daily basis. Sadly, it is at the heart of what `transltr` does and as such, it deserves the fastest implementation. This would be a good way of increasing UX, and position `transltr` as a much more serious alternative to `gettext`.
+
+- We could use this opportunity to introduce a format for placeholders and plural forms.
+
+  ```r
+  # At compile time.
+  translate("I hate {{n}} banana{s}.", n = n)                  # find_source() outputs "I hate <placeholder:n> banana(s)."
+  translate("I hate {{n}} banana{s;n}.", n = 1L, lang = "fr")  # find_source() outputs "J'ai mangé <placeholder:n> banane(s)."
+
+  # At runtime.
+  translate("I hate {{n}} banana{s}.", n = 1L)                 # translate() outputs "I hate 1 banana."
+  translate("I hate {{n}} banana{s;n}.", n = 1L, lang = "fr")  # translate() outputs "J'ai mangé 1 banane."
+  ```
+
+- We could use this opportunity to introduce a format for text to be left *as is*.
+  
+  ```r
+  # Leave me as is.
+  translate("I hate {{{\n\n3\n\n}}} bananas.")
+  ```
+
+### Use a faster SHA-1 hash function
+
+`digest` is way too slow when the intent is to merely hash strings. I believe we could embed a much faster specialized hashing C library, or use a faster
+algorithm such as `xxhash`. Like `text_normalize()`, `text_hash()` is central to everything `transltr` does and deservers the fastest implementation.
+
+### Native support for existing PO and POT files
+
+Offer a robust mechanism to convert PO and POT files generated by `gettext` to PTF files. This would require mechanisms such as `po_read()`, `po_convert()`, find_source(, gettext = TRUE_)`, etc.
+
+### Revisit scopes
+
+The current implementation of scopes is *fine*, but a little bit fragile. As such, it is fairly easy to break, and may yield unintended consequences. One way to make them better is to recognize them before runtime with `find_source()`, and incorporate the information into the `Text` class.
+
+The global `__translators_cache__` should be refactored into a singleton `R6` class with appopriate `get` and `set` methods. The undderlying singleton instance would be instantiated once in `zzz.R`. It would still be opaque to users, just like the current implementation.
+
+### Refactor unit tests
+
+Evaluate whether should be refactored using `testthat::describe()` and `testthat::it()`. I do **not** agree with the following statement taken from the doc of `testthat`.
+
+```
+Use describe() to verify that you implement the right things and use test_that() to ensure you do the things right.
+```
+
+This is BS. However, I believe these functions can help in structuring `test_that()` blocks, especially in large testing scripts.
