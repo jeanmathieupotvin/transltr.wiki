@@ -1,5 +1,3 @@
-# `transltr` Wiki
-
 This wiki does not replace the actual package documentation and related files. It is meant to be used for collaboration purposes, and as a complement to existing documentation.
 
 - Confirmed TODOs are [listed here](https://github.com/jeanmathieupotvin/transltr/wiki/Future-improvements,-ideas,-and-plausible-changes#confirmed-todos).
