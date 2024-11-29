@@ -106,3 +106,17 @@ Use describe() to verify that you implement the right things and use test_that()
 ```
 
 This is BS. However, I believe these functions can help in structuring `test_that()` blocks, especially in large testing scripts.
+
+### 11. Immutability of Text objects
+
+It is currently possible to change `hash_algorithm` and `source_lang` of a `Text` object (as long as `source_lang` has a corresponding registered translation). While this allows more flexbility, it could also make sense to create immutable objects that cannot be changed. The only way they could be changed is by changing the source code and calling `find_source()` again. This would simplify the logic and maybe the UX also, as `Text` objects are supposed to be (mostly) internal.
+
+### 12. Hashing algorithms
+
+This improvement is closely related to #11.
+
+It is currently possible to change the `hash_algorithm` field of `Text` and `Translator` objects. While this is a flexible approach, it makes the code more complex.
+
+It could make sense to enforce `SHA-1` (or any future algorithm such as `xxhash`) and remove the possibility of choosing an hashing algorithm.
+
+It could also make sense to set it once via a user option `transltr.default.hash_algorithm` and make this field immutable afterwards.
