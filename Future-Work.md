@@ -123,15 +123,15 @@ It could also make sense to set it once via a user option `transltr.default.hash
 
 ### 13. Input Validation
 
-Unserialization mechanisms like `import()` and `translations_read()` currently assumes the underlying YAML string are valid. There is an input validation process, but it is overseen by mechanisms that won't throw semantic errors.
+Unserialization mechanisms like `import()` and `translations_read()` currently assumes the underlying YAML strings are valid. Inputs are validated by mechanisms that won't throw semantic errors.
 
-For example, `import()` throws an error if the underlying `ExportedTranslator` does not have a valid `Identifier`. However, the error message users get is confusions:
+For example, `import()` throws an error if an `ExportedTranslator` object does not have a valid `Identifier`. However, the error users get can be confusing:
 
 ```r
 x <- export(translator())
 
-# Introduce an error.
-# This could happen if users manually edit field Identifier of a Portable Translator File.
+# Force an error.
+# This can happen if users manually edit field Identifier of a Portable Translator File.
 x$Identifier <- 1L
 
 # import() throws an error, but refers `id` instead of `Identifier`.
@@ -142,6 +142,27 @@ import(x)
 
 Input validation is very important and deserves coherent error messages. This can be done in two ways.
 
-1. Add a validation layer that is specific to `Exported` object to the importing process. This could be done via an S3 generic function `validate()` to be introduced in the generic `import()` (or its methods).
+1. Add a semantic validation layer to the importing process. This could be done via an S3 generic function `validate()` to be introduced in the generic 
+   `import()` (or its methods).
+   
+   ```r
+   # Returns a NULL (invisibly) by default if x is valid.
+   # Accumulate errors, and throws a single condition when it is done checking x.
+   validate <- function(x, ...) {
+       UseMethod("validate")
+   }
+
+   validate.Location <- function(x, ...) { }
+  
+   ...
+
+   validate.default <- function(x, ...) return(invisible(NULL))
+  
+   # Update definition of import().
+   import <- function(x, ...) {
+       validate(x)
+       UseMethod("import")
+   }
+   ```
 
 2. Rework all underlying error messages (and `assert_*()` functions) so that they always refer the "outermost" name. This could be hard to achieve.
