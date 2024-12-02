@@ -120,3 +120,28 @@ It is currently possible to change the `hash_algorithm` field of `Text` and `Tra
 It could make sense to enforce `SHA-1` (or any future algorithm such as `xxhash`) and remove the possibility of choosing an hashing algorithm.
 
 It could also make sense to set it once via a user option `transltr.default.hash_algorithm` and make this field immutable afterwards.
+
+### 13. Input Validation
+
+Unserialization mechanisms like `import()` and `translations_read()` currently assumes the underlying YAML string are valid. There is an input validation process, but it is overseen by mechanisms that won't throw semantic errors.
+
+For example, `import()` throws an error if the underlying `ExportedTranslator` does not have a valid `Identifier`. However, the error message users get is confusions:
+
+```r
+x <- export(translator())
+
+# Introduce an error.
+# This could happen if users manually edit field Identifier of a Portable Translator File.
+x$Identifier <- 1L
+
+# import() throws an error, but refers `id` instead of `Identifier`.
+import(x)
+
+## Error: 'id' must be a non-NA and non-empty character of length 1.
+```
+
+Input validation is very important and deserves coherent error messages. This can be done in two ways.
+
+1. Add a validation layer that is specific to `Exported` object to the importing process. This could be done via an S3 generic function `validate()` to be introduced in the generic `import()` (or its methods).
+
+2. Rework all underlying error messages (and `assert_*()` functions) so that they always refer the "outermost" name. This could be hard to achieve.
