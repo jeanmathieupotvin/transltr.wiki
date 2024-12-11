@@ -8,6 +8,7 @@ This file is not a formal roadmap for the package. It only highlights what could
 1. Review older documentation for consistency (like documentation of script `assert.R`).
 2. Build a dedicated website for the website with `pkgdown`, and publish it to <https://transltr.ununoctium.dev>.
 3. Write a comprehensive introductory RMarkdown vignette.
+4. Replace `format()` methods of classes `Location`, `Text`, and `Translator` by calls to `export()`, and `serialize()`. Deprecate `format_vector()`.
 
 
 ## Future Plausible Changes
