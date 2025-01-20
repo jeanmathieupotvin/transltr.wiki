@@ -1,8 +1,8 @@
-## Availability In Multiple Languages
+## Support of Multiple Languages
 
 The package should support many languages using its mechanisms. This would be a good example/tutorial.
 
-## Native Support BCP47 Natively
+## Support of BCP47 
 
 Implement native support of default values stemming from `BCP47` and other standards.
 
@@ -55,7 +55,7 @@ translate("I ate {{n}} banana{{s;n}}.", n = 2L, lang = "fr")  # Outputs "J'ai ma
 translate("I ate {{{n\t}}} banana{{s;n}}.", n = 1L)  # find_source() extracts "I ate n\t banana<plural:s;variable:n>."
 ```
 
-## Use a Faster Hashing Algorithms
+## Faster Hashing Algorithms
 
 Use a faster hashing/identification algorithm. Using a quicker specialized hashing C library such as `xxhash` is preferable. `digest` is too slow when the intent is to hash character strings.
 
