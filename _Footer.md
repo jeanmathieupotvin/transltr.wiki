@@ -1,0 +1,1 @@
+See the [package index on CRAN](https://cran.r-project.org/web/packages/transltr/index.html) for more information. Copyright (c) 2025 Jean-Mathieu Potvin.
