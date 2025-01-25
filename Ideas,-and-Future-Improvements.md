@@ -68,3 +68,9 @@ Implement a conversion mechanism to convert `gettext` files (PO, and POT files) 
 ## Immutable Objects
 
 Evaluate whether Text and Translator objects should be immutable (after being created).
+
+## Specialized (Lighter) R Parser
+
+Design an R parser/engine that specializes in detecting calls to `translate()` and `Translator$translate()` (directly in the source code) and parsing them as `call` objects. Replace `find_source_exprs()` and other related functions by this new engine.
+
+This would free `transltr` from its dependency on package `utils` and increase the performance of `find_source()`.
