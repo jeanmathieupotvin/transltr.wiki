@@ -4,8 +4,7 @@ Write an email to the maintainer (<jeanmathieupotvin@ununoctium.dev>), or open a
 
 ## Miscellaneous TODOs
 
-1. Build a dedicated website for the package with `pkgdown`, and publish it to <https://transltr.ununoctium.dev>.
-2. Write a comprehensive introductory RMarkdown vignette before version `1.0.0` is released.
+1. Write a comprehensive introductory RMarkdown vignette before version `1.0.0` is released.
 
 ## Experimental Changes
 
