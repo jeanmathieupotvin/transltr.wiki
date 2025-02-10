@@ -59,7 +59,7 @@ translate("I ate {{{n\t}}} banana{{s;n}}.", n = 1L)  # find_source() extracts "I
 
 Use a faster hashing/identification algorithm. Using a quicker specialized hashing C library such as `xxhash` is preferable. `digest` is too slow when the intent is to hash character strings.
 
-A new user option (`transltr.default.algorithm`) could be introduced at the same time.
+A new user option (`transltr.algorithm`) could be introduced at the same time.
 
 ## Native Support of Existing PO and POT files
 
@@ -74,3 +74,19 @@ Evaluate whether Text and Translator objects should be immutable (after being cr
 Design an R parser/engine that specializes in detecting calls to `translate()` and `Translator$translate()` (directly in the source code) and parsing them as `call` objects. Replace `find_source_exprs()` and other related functions by this new engine.
 
 This would free `transltr` from its dependency on package `utils` and increase the performance of `find_source()`.
+
+## Caching
+
+`normalize()` is a costly operation. In normal circumstances, its inputs are static at runtime (the source text won't change) and therefore, its outputs can theoretically be cached. This would dramatically improve performance. Below is a proposal.
+
+1. Whenever `normalize()` is called, it hashes the input text (as is) with `xxhash` (for speed).
+2. A new function `is_cached(hash = "")` checks whether there is a *cache hit*.
+   * If there is a *hit*, the cached output is returned with no further computation with a new `cache_get(hash = "")` function.
+   * If there is a *miss*, `normalize()` proceeeds as usual, and cache its output with a new `cache_set(hash = "", value = "")` function.
+3. The output of `normalize()` is returned as usual.
+
+The cache would be an environment (in memory), where names correspond to hashes of (raw) text inputs and values are the corresponding outputs of `normalize()`.
+
+This cache would be introduced as a private member of class `Translator`, persisted on disk as an RDA file, and loaded via `translator_read()`. Each cache miss would trigger a rewrite of this object.
+
+Implementing a cache requires `xxhash` (other options would likely be too slow). See subsection [Faster Hashing Algorithms](https://github.com/jeanmathieupotvin/transltr/wiki/Future-Improvements/#faster-hashing-algorithms).
