@@ -4,7 +4,7 @@ Write an email to the maintainer (<jeanmathieupotvin@ununoctium.dev>) or open a 
 
 ## Miscellaneous TODOs
 
-1. Write a comprehensive introductory RMarkdown vignette before version `1.0.0` is released.
+1. Write a comprehensive introductory RMarkdown vignette before releasing version `1.0.0`.
 
 ## Experimental Changes
 
