@@ -1,6 +1,6 @@
 ## Request a Feature
 
-Write an email to the maintainer (<jeanmathieupotvin@ununoctium.dev>), or open a [new issue](https://github.com/jeanmathieupotvin/transltr/issues/new) to request a feature.
+Write an email to the maintainer (<jeanmathieupotvin@ununoctium.dev>) or open a [new issue](https://github.com/jeanmathieupotvin/transltr/issues/new) to request a feature.
 
 ## Miscellaneous TODOs
 
@@ -8,4 +8,4 @@ Write an email to the maintainer (<jeanmathieupotvin@ununoctium.dev>), or open a
 
 ## Experimental Changes
 
-There are no experimental changes being tested.
+No experimental changes are currently being tested.
