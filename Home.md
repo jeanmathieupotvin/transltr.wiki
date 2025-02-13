@@ -8,4 +8,4 @@ Write an email to the maintainer (<jeanmathieupotvin@ununoctium.dev>), or open a
 
 ## Experimental Changes
 
-There is experimental change currently being tested.
+There are no experimental changes being tested.
