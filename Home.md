@@ -8,8 +8,4 @@ Write an email to the maintainer (<jeanmathieupotvin@ununoctium.dev>), or open a
 
 ## Experimental Changes
 
-### Return Value of `translate()`
-
-`translate()` should (maybe?) return the underlying source text when there is no translations for `lang`, with a warning.
-
-`translate()` could get a new argument `return = c("null", "source", "placeholder", "error")` to control what is returned.
+There is experimental change currently being tested.
